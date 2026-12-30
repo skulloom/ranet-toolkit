@@ -14,7 +14,7 @@
 
 ## 소스에서 빌드
 
-Windows, Python 3.10.
+Windows, Python 3.14.
 
 ```
 cd src

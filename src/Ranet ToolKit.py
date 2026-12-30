@@ -86,7 +86,7 @@ from rtk_common import ERROR_LOG_PATH, error_log_summary, log_err
 
 # ─── 버전 / 자동업데이트 ───
 # v{major}.{minor} 형식. exe 재빌드 시 한 단계 올린다.
-APP_VERSION = "7.8"
+APP_VERSION = "7.9"
 SOURCE_URL = "https://github.com/skulloom/ranet-toolkit"   # AGPL-3.0 소스 공개 위치(화면 고지·README)
 # GitHub 레포(Public). version.txt(최신 버전 평문)와 릴리스 자산(.exe)을 여기서 받는다.
 UPDATE_REPO = "skulloom/ranet-toolkit"
@@ -1650,7 +1650,8 @@ class PdfMergeWorker(QObject):
                 self._word.DisplayAlerts = 0
             else:
                 self.log.emit("워드가 이미 실행 중입니다 - 끝나도 닫지 않습니다.")
-        doc = self._word.Documents.Open(os.path.abspath(src), ReadOnly=True)
+        # 자리 차례로 넘긴다(파일, 변환 확인, 읽기 전용) — 워드는 이름 붙인 값을 말없이 버려 읽기 전용이 안 됐다
+        doc = self._word.Documents.Open(os.path.abspath(src), False, True)
         try:
             doc.SaveAs(os.path.abspath(out_pdf), FileFormat=17)
         finally:

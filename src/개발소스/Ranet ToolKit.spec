@@ -67,6 +67,21 @@ hiddenimports = [
 ] + collect_submodules("pptx") + collect_submodules("reportlab") + collect_submodules("fitz")
 
 
+# 파이썬 3.14 의 Tcl/Tk 9 는 화면 파일(tk.tcl 등)을 폴더가 아니라 zip 에 담아 둔다. PyInstaller 6.19 는 폴더만 찾아
+# 시작 그림(스플래시)이 경고만 남기고 빠진다. 빌드 폴더에 풀고 그 자리를 알려 준다. Tcl 8.6 이면 zip 이 없어 그냥 지나간다.
+import glob
+import sys
+import zipfile
+
+_tcl_dir = os.path.join(workpath, "tcl9")
+for _pattern, _variable, _folder in (("libtcl9*.zip", "TCL_LIBRARY", "tcl_library"),
+                                     ("libtk9*.zip", "TK_LIBRARY", "tk_library")):
+    for _zip_path in glob.glob(os.path.join(sys.base_prefix, "tcl", _pattern)):
+        with zipfile.ZipFile(_zip_path) as _archive:
+            _archive.extractall(_tcl_dir)
+        os.environ[_variable] = os.path.join(_tcl_dir, _folder)
+
+
 a = Analysis(
     ["..\\Ranet ToolKit.py"],
     pathex=[],
@@ -98,6 +113,12 @@ splash = Splash(
     minify_script=True,
     always_on_top=False,
 )
+
+# 시작 그림 재료가 하나라도 빠지면 그림 없는 exe 가 나가지 않게 빌드를 멈춘다
+_missing_splash = {os.path.join("_tcl_data", "init.tcl"), os.path.join("_tk_data", "tk.tcl"),
+                   os.path.join("_tk_data", "ttk", "ttk.tcl")} - set(splash.splash_requirements)
+if _missing_splash:
+    raise SystemExit("시작 그림 재료 빠짐: %s" % ", ".join(sorted(_missing_splash)))
 
 exe = EXE(
     pyz,
